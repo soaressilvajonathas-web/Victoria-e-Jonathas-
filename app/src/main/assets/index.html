@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A nossa história · Jonathas &amp; Victoria</title>
+<meta name="description" content="Um jogo sobre a história de Jonathas e Victoria, de 8 de março até hoje. Feito pra você, Victoria.">
+<meta name="theme-color" content="#fcf7f6">
+<meta property="og:image" content="/public/jogo-casal/og.png">
+<link rel="stylesheet" href="/_assets/jota-sites-1.0.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 0 24px 40px; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 0 4px; }
+  .bar-title { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+  .app .pill { width: auto; min-height: 0; gap: 6px; padding: 7px 13px; border: 0; font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--border); }
+  .app .pill:active { transform: scale(.97); }
+
+  .home { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 24px 0; }
+  .pixel { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border-radius: 20px; }
+  .cover { margin: 0 0 8px; }
+  .banner { border-radius: 16px; margin-top: 10px; }
+  .kicker { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0; }
+  .home h1 { max-width: none; font-size: clamp(2.5rem, 13vw, 3.6rem); line-height: .98; letter-spacing: -0.03em; margin: 12px 0 0; font-weight: 500; }
+  .home .sub { color: var(--text-muted); margin: 14px 0 0; font-size: 16px; line-height: 1.5; }
+  .home-actions { display: grid; gap: 10px; margin-top: 28px; }
+
+  .app .btn { width: 100%; min-height: 52px; padding: 0 28px; border: 0; font-weight: 600; font-size: 16px; }
+  .app .btn:active { transform: scale(.99); }
+  .app .btn.is-secondary { box-shadow: inset 0 0 0 1px var(--rule); }
+
+  .chapter { flex: 1; display: flex; flex-direction: column; }
+  .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-top: 10px; }
+  .chapter h2, .memories h2, .final h2, .quiz h2 { max-width: none; font-size: 2rem; line-height: 1.05; letter-spacing: -0.02em; margin: 8px 0 0; font-weight: 500; }
+
+  .scene { margin: 16px 0 0; border-radius: 24px; background: linear-gradient(160deg, var(--bg-alt), var(--surface)); border: 1px solid var(--border); padding: 18px 18px 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .scene svg { width: 148px; height: 148px; }
+  .scene .place { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+
+  .text p { margin: 14px 0 0; font-size: 16px; line-height: 1.55; }
+  .q { margin: 22px 0 0; font-weight: 700; font-size: 16px; }
+  .app .opt { display: block; width: 100%; min-height: 0; justify-content: flex-start; text-align: left; margin-top: 10px; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border); font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .app .opt:active { transform: scale(.99); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .reply { margin-top: 18px; padding: 16px; border-radius: 16px; background: var(--bg-alt); border-left: 4px solid var(--accent); font-size: 15px; line-height: 1.55; }
+  .reply.is-wrong { border-left-color: var(--bar-alt); }
+  .memory { margin-top: 14px; display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px dashed var(--accent); animation: pop .35s ease-out; }
+  .memory .ic { font-size: 28px; line-height: 1; }
+  .memory .nm { font-weight: 700; font-size: 14px; }
+  .memory .tx { font-size: 13px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .memory { animation: none; } }
+
+  .foot { margin-top: auto; padding-top: 26px; }
+
+  .mem-list { display: grid; gap: 12px; margin-top: 18px; }
+  .mem { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--border); }
+  .mem .ic { font-size: 26px; line-height: 1; }
+  .mem .nm { font-weight: 700; font-size: 14px; }
+  .mem .tx { font-size: 13px; color: var(--text-muted); line-height: 1.4; margin-top: 2px; }
+  .mem.locked { opacity: .5; }
+
+  .quiz { flex: 1; display: flex; flex-direction: column; }
+  .quiz .progress { margin-top: 16px; height: 6px; border-radius: 999px; background: var(--bar); overflow: hidden; }
+  .quiz .progress i { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s ease; }
+
+  .final { flex: 1; display: flex; flex-direction: column; text-align: center; padding-top: 18px; }
+  .final h2 { font-size: 2.2rem; margin-top: 10px; }
+  .final .sub { color: var(--text-muted); margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
+  .score { margin: 22px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .score div { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 6px; }
+  .score b { display: block; font-size: 1.5rem; font-weight: 600; line-height: 1; }
+  .score span { display: block; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+  .letter { margin-top: 22px; padding: 20px; border-radius: 20px; background: var(--bg-alt); text-align: left; }
+  .letter p { margin: 0 0 12px; font-size: 15px; line-height: 1.6; }
+  .letter p:last-child { margin-bottom: 0; }
+  .letter .hi { font-weight: 700; }
+  .sign { margin: 18px 0 0; font-size: 1.2rem; font-style: italic; }
+</style>
+</head>
+<body data-palette="rosa">
+<div class="app">
+  <header class="topbar">
+    <span class="bar-title">A nossa história</span>
+    <button class="button is-secondary pill" id="btn-mem" type="button">💗 <span id="mem-count">0/6</span></button>
+  </header>
+  <main id="screen"></main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var SW = 120, SH = 90;
+
+  function px(ctx, x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }
+
+  function circle(ctx, cx, cy, r, c) {
+    ctx.fillStyle = c;
+    var y0 = Math.floor(cy - r), y1 = Math.ceil(cy + r);
+    for (var y = y0; y <= y1; y++) {
+      var dy = y + 0.5 - cy;
+      var d = r * r - dy * dy;
+      if (d <= 0) continue;
+      var half = Math.sqrt(d);
+      var x0 = Math.round(cx - half), x1 = Math.round(cx + half);
+      if (x1 > x0) ctx.fillRect(x0, y, x1 - x0, 1);
+    }
+  }
+
+  function faceRows(cx, cy, rx, ry, fn) {
+    var y0 = Math.floor(cy - ry), y1 = Math.ceil(cy + ry);
+    for (var y = y0; y <= y1; y++) {
+      var t = (y + 0.5 - cy) / ry;
+      if (Math.abs(t) >= 1) continue;
+      var half = rx * Math.pow(1 - Math.pow(Math.abs(t), 2.4), 1 / 2.4);
+      fn(y, Math.round(cx - half), Math.round(cx + half));
+    }
+  }
+
+  function blink(t, off) {
+    var period = 3.6;
+    var ph = ((t + off) % period) / period;
+    return ph > 0.94;
+  }
+
+  var STARS = [[14, 8], [30, 14], [52, 6], [70, 12], [88, 5], [104, 16], [44, 20], [64, 24], [96, 22], [8, 30], [112, 34], [58, 16]];
+
+  var PLANTS = [
+    [6, 4, 17, 0.0], [24, 0, 12, 1.1], [0, 22, 12, 2.0],
+    [114, 6, 17, 0.6], [98, -2, 11, 1.7], [120, 26, 12, 2.5],
+    [-2, 50, 11, 3.0], [122, 54, 11, 0.3],
+    [4, 88, 15, 1.4], [116, 88, 15, 2.2]
+  ];
+
+  function drawPlants(ctx, t) {
+    for (var i = 0; i < PLANTS.length; i++) {
+      var p = PLANTS[i];
+      var sw = Math.sin(t * 0.9 + p[3]) * 1.6;
+      var x = p[0] + sw, y = p[1], r = p[2];
+      circle(ctx, x, y, r, '#0c2418');
+      circle(ctx, x - r * 0.15, y - r * 0.15, r * 0.72, '#16402a');
+      circle(ctx, x - r * 0.3, y - r * 0.3, r * 0.4, '#245c38');
+      px(ctx, Math.round(x - r * 0.45), Math.round(y - r * 0.5), 2, 1, '#3a7d4a');
+      px(ctx, Math.round(x + r * 0.2), Math.round(y - r * 0.1), 1, 1, '#3a7d4a');
+    }
+  }
+
+  function drawLight(ctx, t) {
+    var pulse = 0.55 + 0.45 * Math.sin(t * 1.2);
+    for (var x = 0; x < SW; x++) {
+      var y = 60 - x * 0.05 + Math.sin(x * 0.1 + t * 0.7) * 0.9;
+      var yy = Math.round(y);
+      px(ctx, x, yy, 1, 1, 'rgba(150,230,255,' + (0.5 * pulse + 0.15).toFixed(2) + ')');
+      px(ctx, x, yy - 1, 1, 1, 'rgba(70,160,230,' + (0.22 * pulse).toFixed(2) + ')');
+      px(ctx, x, yy + 1, 1, 1, 'rgba(70,160,230,' + (0.22 * pulse).toFixed(2) + ')');
+    }
+    circle(ctx, 12, 59, 3, 'rgba(190,240,255,' + (0.35 * pulse).toFixed(2) + ')');
+  }
+
+  function drawVictoria(ctx, t) {
+    var cx = 42;
+    var sw = Math.sin(t * 1.1) * 1.3;
+    var sw2 = Math.sin(t * 1.1 + 0.9) * 1.1;
+    var skin = '#b97a52', skinD = '#9a5f3d';
+    var hair = '#14100f', hairL = '#2a211d';
+
+    circle(ctx, cx - 1 + sw * 0.4, 44, 16, hair);
+    circle(ctx, cx - 12 + sw, 58, 10, hair);
+    circle(ctx, cx + 12 + sw, 58, 10, hair);
+    circle(ctx, cx - 13 + sw2, 72, 9, hair);
+    circle(ctx, cx + 13 + sw2, 72, 9, hair);
+    circle(ctx, cx - 12 + sw2, 84, 8, hair);
+    circle(ctx, cx + 12 + sw2, 84, 8, hair);
+
+    for (var y = 66; y < SH; y++) {
+      var f = (y - 66) / (SH - 66);
+      var half = 11 + f * 15;
+      px(ctx, Math.round(cx - half), y, Math.round(half * 2), 1, '#16161a');
+    }
+    px(ctx, cx - 9, 70, 1, 12, '#22222a');
+    px(ctx, cx + 8, 70, 1, 12, '#22222a');
+
+    px(ctx, cx - 4, 58, 8, 10, skinD);
+
+    faceRows(cx, 48, 11, 13, function (y, x0, x1) { px(ctx, x0, y, x1 - x0, 1, skin); });
+    faceRows(cx, 48, 11, 13, function (y, x0, x1) { px(ctx, x1 - 2, y, 2, 1, skinD); });
+
+    for (var x = cx - 11; x <= cx + 11; x++) {
+      var dx = (x - cx) / 11;
+      var top = 48 - 13 * Math.pow(1 - Math.pow(Math.abs(dx), 2.4), 1 / 2.4);
+      px(ctx, x, Math.round(top), 1, 3, hair);
+    }
+    circle(ctx, cx - 12 + sw, 50, 3, hair);
+    circle(ctx, cx + 12 + sw, 50, 3, hair);
+    circle(ctx, cx - 13 + sw2, 64, 5, hair);
+    circle(ctx, cx + 13 + sw2, 64, 5, hair);
+    circle(ctx, cx - 14 + sw2, 78, 5, hair);
+    circle(ctx, cx + 14 + sw2, 78, 5, hair);
+    px(ctx, cx - 6 + Math.round(sw), 40, 2, 1, hairL);
+    px(ctx, cx + 5 + Math.round(sw), 42, 2, 1, hairL);
+    px(ctx, cx - 9 + Math.round(sw), 34, 2, 1, hairL);
+    px(ctx, cx - 14 + Math.round(sw2), 60, 1, 3, hairL);
+    px(ctx, cx + 14 + Math.round(sw2), 66, 1, 3, hairL);
+    px(ctx, cx - 15 + Math.round(sw2), 78, 1, 2, hairL);
+
+    px(ctx, cx - 8, 44, 5, 1, '#1a1210');
+    px(ctx, cx + 4, 44, 5, 1, '#1a1210');
+    if (blink(t, 0.4)) {
+      px(ctx, cx - 8, 48, 5, 1, '#1a1210');
+      px(ctx, cx + 4, 48, 5, 1, '#1a1210');
+    } else {
+      px(ctx, cx - 8, 47, 5, 2, '#f2ece6');
+      px(ctx, cx + 4, 47, 5, 2, '#f2ece6');
+      px(ctx, cx - 7, 47, 2, 2, '#2a1a12');
+      px(ctx, cx + 5, 47, 2, 2, '#2a1a12');
+    }
+    px(ctx, cx - 1, 52, 2, 1, skinD);
+    px(ctx, cx - 2, 53, 4, 1, skinD);
+    px(ctx, cx - 9, 52, 2, 1, 'rgba(190,80,80,0.35)');
+    px(ctx, cx + 7, 52, 2, 1, 'rgba(190,80,80,0.35)');
+
+    var sm = Math.round(Math.sin(t * 1.4) * 0.6);
+    px(ctx, cx - 4, 57, 8, 1, '#a34a4a');
+    px(ctx, cx - 3, 58, 6, 1, '#c96a6a');
+    px(ctx, cx - 5, 56 + sm, 1, 1, '#a34a4a');
+    px(ctx, cx + 4, 56 + sm, 1, 1, '#a34a4a');
+
+    for (var i = 0; i <= 6; i++) {
+      px(ctx, cx - 6 + i, 67 + i, 1, 1, '#d8d8d8');
+      px(ctx, cx + 6 - i, 67 + i, 1, 1, '#d8d8d8');
+    }
+    px(ctx, cx - 1, 74, 2, 2, '#f0f0f0');
+  }
+
+  function drawJonathas(ctx, t) {
+    var cx = 78;
+    var sw = Math.sin(t * 1.0 + 0.5) * 1.2;
+    var skin = '#a86a45', skinD = '#8a5233';
+    var hair = '#14100f', hairL = '#2a211d';
+
+    circle(ctx, cx, 30, 15, hair);
+    circle(ctx, cx - 13 + sw, 44, 5, hair);
+    circle(ctx, cx + 13 + sw, 44, 5, hair);
+
+    for (var y = 64; y < SH; y++) {
+      var f = (y - 64) / (SH - 64);
+      var half = 12 + f * 16;
+      px(ctx, Math.round(cx - half), y, Math.round(half * 2), 1, '#16161a');
+    }
+    px(ctx, cx - 10, 68, 1, 14, '#22222a');
+    px(ctx, cx + 9, 68, 1, 14, '#22222a');
+
+    px(ctx, cx - 5, 56, 10, 10, skinD);
+
+    faceRows(cx, 47, 12, 13, function (y, x0, x1) { px(ctx, x0, y, x1 - x0, 1, skin); });
+    faceRows(cx, 47, 12, 13, function (y, x0, x1) { px(ctx, x1 - 2, y, 2, 1, skinD); });
+
+    circle(ctx, cx, 26, 14, hair);
+    for (var i = -2; i <= 2; i++) {
+      circle(ctx, cx + i * 5 + sw * 0.3, 41, 2.4, hair);
+    }
+    circle(ctx, cx - 12 + sw, 40, 4, hair);
+    circle(ctx, cx + 12 + sw, 40, 4, hair);
+    var CURLS = [[-8, 22], [-3, 18], [3, 20], [8, 24], [-10, 30], [-4, 28], [2, 30], [9, 32], [-6, 36], [0, 36], [6, 36], [-11, 36], [11, 38]];
+    for (var k = 0; k < CURLS.length; k++) {
+      px(ctx, cx + CURLS[k][0] + Math.round(sw * 0.4), CURLS[k][1], 2, 1, hairL);
+    }
+
+    px(ctx, cx - 9, 44, 5, 1, '#1a1210');
+    px(ctx, cx + 4, 44, 5, 1, '#1a1210');
+    if (blink(t, 1.9)) {
+      px(ctx, cx - 9, 47, 5, 1, '#1a1210');
+      px(ctx, cx + 4, 47, 5, 1, '#1a1210');
+    } else {
+      px(ctx, cx - 9, 46, 5, 2, '#f2ece6');
+      px(ctx, cx + 4, 46, 5, 2, '#f2ece6');
+      px(ctx, cx - 8, 46, 2, 2, '#2a1a12');
+      px(ctx, cx + 5, 46, 2, 2, '#2a1a12');
+    }
+    px(ctx, cx - 1, 50, 3, 1, skinD);
+    px(ctx, cx - 2, 51, 5, 1, skinD);
+
+    var sm = Math.round(Math.sin(t * 1.3) * 0.5);
+    px(ctx, cx - 6, 54, 12, 1, '#5a2a2a');
+    px(ctx, cx - 5, 55, 10, 2, '#f5f5f5');
+    px(ctx, cx - 4, 57, 8, 1, '#a34a4a');
+    px(ctx, cx - 7, 53 + sm, 1, 1, '#5a2a2a');
+    px(ctx, cx + 6, 53 + sm, 1, 1, '#5a2a2a');
+
+    px(ctx, cx + 13, 50, 1, 2, '#e8e8e8');
+
+    for (var j = 0; j <= 8; j++) {
+      px(ctx, cx - 8 + j, 64 + j, 2, 2, '#f2c14e');
+      px(ctx, cx + 8 - j, 64 + j, 2, 2, '#f2c14e');
+    }
+    var sp = 0.5 + 0.5 * Math.sin(t * 2.2);
+    px(ctx, cx - 4, 68, 1, 1, 'rgba(255,245,190,' + sp.toFixed(2) + ')');
+    px(ctx, cx + 3, 70, 1, 1, 'rgba(255,245,190,' + (1 - sp).toFixed(2) + ')');
+  }
+
+  var HEART = ['01010', '11111', '11111', '01110', '00100'];
+  function drawHearts(ctx, t) {
+    for (var i = 0; i < 5; i++) {
+      var period = 5.0;
+      var prog = ((t + i * 1.0) % period) / period;
+      var y = 44 - prog * 34;
+      var x = 60 + Math.sin(prog * 5 + i * 1.7) * 9;
+      var a = Math.sin(prog * Math.PI);
+      if (a < 0.15) continue;
+      var col = 'rgba(255,110,150,' + (a * 0.95).toFixed(2) + ')';
+      for (var r = 0; r < 5; r++) {
+        for (var c = 0; c < 5; c++) {
+          if (HEART[r].charAt(c) === '1') px(ctx, Math.round(x) + c, Math.round(y) + r, 1, 1, col);
+        }
+      }
+    }
+  }
+
+  function drawScene(ctx, t) {
+    px(ctx, 0, 0, SW, 24, '#0a1626');
+    px(ctx, 0, 24, SW, 18, '#0d1e31');
+    px(ctx, 0, 42, SW, 20, '#11283c');
+    px(ctx, 0, 62, SW, 28, '#153048');
+
+    for (var i = 0; i < STARS.length; i++) {
+      var s = STARS[i];
+      var a = 0.35 + 0.35 * Math.sin(t * 1.7 + i * 1.3);
+      px(ctx, s[0], s[1], 1, 1, 'rgba(200,230,255,' + a.toFixed(2) + ')');
+    }
+
+    drawPlants(ctx, t);
+    drawLight(ctx, t);
+    drawVictoria(ctx, t);
+    drawJonathas(ctx, t);
+    drawHearts(ctx, t);
+  }
+
+  var instances = [];
+  var running = false;
+  var reduce = false;
+  try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  function tick(now) {
+    instances = instances.filter(function (i) { return i.canvas.isConnected; });
+    for (var i = 0; i < instances.length; i++) {
+      var inst = instances[i];
+      inst.draw((now - inst.start) / 1000);
+    }
+    if (instances.length) requestAnimationFrame(tick);
+    else running = false;
+  }
+
+  function mount(canvas, opts) {
+    if (!canvas) return;
+    opts = opts || {};
+    var crop = opts.crop || { x: 0, y: 0, w: SW, h: SH };
+    var ctx = canvas.getContext('2d');
+    var sx = canvas.width / crop.w, sy = canvas.height / crop.h;
+    function draw(t) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(sx, 0, 0, sy, -crop.x * sx, -crop.y * sy);
+      drawScene(ctx, t);
+    }
+    draw(0);
+    if (reduce) return;
+    instances.push({ canvas: canvas, draw: draw, start: performance.now() });
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+
+  window.PixelScene = { mount: mount };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'jogo-casal-v2';
+
+  var MEMORIES = [
+    { id: 'celular', icon: '📱', name: 'O celular', text: 'A primeira mensagem, as conversas de madrugada. Foi ali que tudo começou.' },
+    { id: 'ponto', icon: '🚏', name: 'O ponto de ônibus', text: 'O primeiro passeio e as pequenas coisas que viraram lembrança.' },
+    { id: 'foto', icon: '📸', name: 'A fotografia de 28 de março', text: 'O momento em que os dois perceberam que havia algo especial.' },
+    { id: 'musica', icon: '🎵', name: 'A música', text: 'A música de vocês é "Mutt". Toda vez que toca, lembra daquele dia.' },
+    { id: 'flor', icon: '🌹', name: 'A flor', text: 'O começo do carinho e a lembrança dos primeiros encontros.' },
+    { id: 'aliancas', icon: '💍', name: 'As alianças', text: 'A aproximação que virou compromisso.' }
+  ];
+
+  var CHAPTERS = [
+    {
+      date: '8 de março de 2026',
+      place: 'Quarto, madrugada',
+      title: 'A mensagem',
+      art: 'phone',
+      text: [
+        'Era 8 de março de 2026. Você tava no celular quando resolveu reagir a uma nota do Jonathas.',
+        'Vocês já tinham se visto antes, em 18 de janeiro de 2025, quando você viu ele trabalhando numa construção. Mas agora era diferente: virou conversa.',
+        'E a conversa não parou mais. Filmes, séries, Brawl Stars, academia, escola, cabelo, rotina. Brincadeira e provocação. A madrugada passou e vocês nem viram.',
+        'E o namoro começou ali mesmo: 8 de março de 2026, o mesmo dia da primeira mensagem. Essa é a data oficial de vocês.'
+      ],
+      q: 'O que você fez quando a conversa começou a render?',
+      options: [
+        { t: 'Puxou assunto e disse que ia mandar mensagem no dia seguinte', pts: 10, r: 'E você mandou. Ele respondeu na hora, contou de academia, jiu-jitsu e judô. Vocês jogaram Brawl Stars juntos e a conversa foi até tarde.' },
+        { t: 'Ficou com vergonha e respondeu curto', pts: 5, r: 'Ele puxou assunto de novo, contou de academia, jiu-jitsu e judô. Vocês jogaram Brawl Stars juntos e a conversa foi até tarde.' },
+        { t: 'Mandou um meme', pts: 5, r: 'Ele riu. E foi assim que a conversa começou, no meio de uma brincadeira.' }
+      ],
+      memory: { id: 'celular', icon: '📱', name: 'O celular', text: 'A primeira mensagem, as conversas de madrugada. Foi ali que tudo começou.' }
+    },
+    {
+      date: '10 a 14 de março de 2026',
+      place: 'Bairro',
+      title: 'O primeiro convite',
+      art: 'bus',
+      text: [
+        'A conversa foi ficando mais pessoal. Ele perguntou o que você gostava de fazer quando saía. Você disse que gostava de andar e contar novidades.',
+        'Aí veio o primeiro convite.'
+      ],
+      q: 'O que você respondeu?',
+      options: [
+        { t: 'Topo! Bora tomar um açaí depois do treino', pts: 10, r: 'Em 14 de março, depois do treino dele, vocês se encontraram perto da sua casa. Foram tomar açaí e caminhar. Andaram por dois bairros procurando uma pracinha e acabaram sentados num ponto de ônibus. Você disse que precisava repetir aquilo.' },
+        { t: 'Topo, mas fica pra outro dia', pts: 5, r: 'Ele topou esperar. Mas o encontro saiu no mesmo dia: açaí, caminhada e um ponto de ônibus no fim.' },
+        { t: 'Fiquei com vergonha de aceitar de primeira', pts: 5, r: 'Ele insistiu com carinho. E o encontro saiu: açaí, caminhada e um ponto de ônibus no fim.' }
+      ],
+      memory: { id: 'ponto', icon: '🚏', name: 'O ponto de ônibus', text: 'O primeiro passeio e as pequenas coisas que viraram lembrança.' }
+    },
+    {
+      date: '28 de março de 2026',
+      place: 'Centro',
+      title: '28 de março',
+      art: 'photo',
+      text: [
+        'O plano era simples: sorvete, uma caminhada pela praça e resolver umas coisas no centro.',
+        'Vocês estavam cada um de um lado da calçada. E aí você olhou pra ele.'
+      ],
+      q: 'O que você sentiu quando viu ele do outro lado da calçada?',
+      options: [
+        { t: 'Uma certeza muito forte, uma sensação que nunca tinha sentido', pts: 10, r: 'Meses depois, em outubro, vocês contaram um pro outro. Você disse que, quando viu ele do outro lado da calçada, sentiu uma certeza muito forte, uma sensação que nunca tinha sentido daquele jeito. A vontade era abraçar ele. Ele disse que olhou pra você e sentiu algo tão intenso que quase chorou. A Kauany tirou uma foto de vocês naquele dia. Você disse que nunca ia esquecer 28 de março, e que até contava os dias desde aquela data.' },
+        { t: 'Vontade de abraçar ele ali mesmo', pts: 5, r: 'Você atravessou a rua e abraçou ele. Ele riu, meio sem jeito, e o dia ficou marcado do mesmo jeito. A Kauany tirou uma foto de vocês. Você disse que nunca ia esquecer 28 de março.' },
+        { t: 'Um frio na barriga', pts: 5, r: 'Você sorriu e disfarçou. Ele também. Mas os dois sentiram. Meses depois vocês contaram um pro outro: você sentiu uma certeza muito forte, e ele sentiu algo tão intenso que quase chorou. A Kauany tirou uma foto de vocês naquele dia.' }
+      ],
+      memory: { id: 'foto', icon: '📸', name: 'A fotografia de 28 de março', text: 'O momento em que os dois perceberam que havia algo especial.' }
+    },
+    {
+      date: 'abril a junho de 2026',
+      place: 'Academia e ruas',
+      title: 'A gente se escolhendo',
+      art: 'gym',
+      text: [
+        'Os dias foram passando e o carinho foi aparecendo: apelidos, declarações, brincadeiras que só vocês entendiam, planos pra se encontrar.',
+        'Os apelidos viraram "bb", "baby" e "xuxu". Era assim que vocês se chamavam.',
+        'Ele demonstrava carinho e preocupação. Você foi ganhando segurança. Os dois começaram a dividir momentos de vulnerabilidade, e a família e as pessoas próximas entraram nas histórias.',
+        'Em junho, você disse que ele ajudou a tirar você de um momento muito difícil da vida.'
+      ],
+      q: 'O que você disse pra ele?',
+      options: [
+        { t: 'Que ele ajudou a te tirar de um momento muito difícil', pts: 10, r: 'Ele respondeu que os abraços seus tiravam as coisas ruins da cabeça dele. Era verdade.' },
+        { t: 'Que você tava melhor por causa dele', pts: 5, r: 'Ele respondeu que os abraços seus tiravam as coisas ruins da cabeça dele.' },
+        { t: 'Que você não sabia como agradecer', pts: 5, r: 'Ele disse que não precisava agradecer. E que os abraços seus tiravam as coisas ruins da cabeça dele.' }
+      ]
+    },
+    {
+      date: '5 de julho de 2026',
+      place: 'Praça e floricultura',
+      title: 'A música e a flor',
+      art: 'flower',
+      text: [
+        'No dia 5 de julho, vocês relembraram como tudo começou.',
+        'Você contou que fez uma oração no primeiro dia de conversa, pedindo que, se fosse da vontade de Deus, aquilo desse certo.',
+        'Vocês lembraram da música da primeira interação: "Mutt". Ele dizia que, sempre que escutava aquela música, lembrava daquele dia. Ela virou a música de vocês.',
+        'E teve a flor que ele te deu. Até a pessoa que vendeu a flor comentou que os dois combinavam.',
+        'Na mesma conversa, ele revelou que queria comprar alianças de namoro, um símbolo físico que fizesse ele lembrar de você.'
+      ],
+      q: 'O que você respondeu?',
+      options: [
+        { t: 'Que o mais importante era ter ele do lado', pts: 10, r: 'Ele sorriu. As alianças vieram depois, e viraram parte da história.' },
+        { t: 'Que queria sim, mas com calma', pts: 5, r: 'Ele concordou. As alianças vieram depois, e viraram parte da história.' },
+        { t: 'Que ele que sabia', pts: 5, r: 'Ele disse que o mais importante era ter você do lado. As alianças vieram depois, e viraram parte da história.' }
+      ],
+      memory: { id: 'musica', icon: '🎵', name: 'A música', text: 'A música de vocês é "Mutt". Toda vez que toca, lembra daquele dia.' },
+      memory2: { id: 'flor', icon: '🌹', name: 'A flor', text: 'O começo do carinho e a lembrança dos primeiros encontros.' }
+    },
+    {
+      date: 'agosto e setembro de 2026',
+      place: 'Casa e ambientes cotidianos',
+      title: 'O que a gente espera',
+      art: 'house',
+      text: [
+        'Você tinha experiências anteriores que faziam você ter receio de se entregar completamente.',
+        'Em setembro, vocês conversaram sobre o que esperavam de uma relação.',
+        'Ele disse que não esperava um relacionamento perfeito, mas algo saudável, com companheirismo, carinho e objetivos em comum, e que via você como alguém com quem poderia construir uma vida.'
+      ],
+      q: 'O que você contou pra ele?',
+      options: [
+        { t: 'Que passou a valorizar alguém que te tratasse bem e compreendesse seus sentimentos', pts: 10, r: 'Ele ouviu com calma. E disse que via você como alguém com quem poderia construir uma vida.' },
+        { t: 'Que tinha medo de se entregar de novo', pts: 5, r: 'Ele disse que não esperava um relacionamento perfeito, mas algo saudável, com companheirismo, carinho e objetivos em comum. E que via você como alguém com quem poderia construir uma vida.' },
+        { t: 'Que as experiências anteriores mudaram sua forma de ver relacionamentos', pts: 10, r: 'Ele entendeu. E disse que via você como alguém com quem poderia construir uma vida.' }
+      ]
+    },
+    {
+      date: 'agosto a outubro de 2026',
+      place: 'A cidade',
+      title: 'A confiança',
+      art: 'city',
+      text: [
+        'No começo, tinha timidez. Demonstrar carinho pessoalmente era difícil.',
+        'Com o tempo, isso foi dando lugar a mais confiança, proximidade e liberdade.',
+        'Em outubro, vocês relembraram, rindo, como demoraram pra conseguir demonstrar algumas coisas nos encontros.'
+      ],
+      q: 'Como você lembra dessa fase?',
+      options: [
+        { t: 'Rindo dos momentos de timidez', pts: 10, r: 'Vocês riram muito. E perceberam o quanto tinham evoluído: mais confiança, mais proximidade, mais liberdade.' },
+        { t: 'Com um pouco de vergonha ainda', pts: 5, r: 'Você riu sem jeito, mas ele insistiu na brincadeira. Vocês perceberam o quanto tinham evoluído.' },
+        { t: 'Que hoje é tudo diferente', pts: 5, r: 'Você disse que hoje é tudo diferente. Ele concordou: mais confiança, mais proximidade, mais liberdade.' }
+      ]
+    },
+    {
+      date: 'outubro de 2026',
+      place: 'Loja de alianças',
+      title: 'A aliança',
+      art: 'ring',
+      text: [
+        'A aliança já fazia parte da história.',
+        'Você comentou que, mesmo quando tirava a aliança, ainda parecia sentir ela no dedo. E que gostava muito do presente.',
+        'Vocês começaram a falar muito do futuro: casamento, construir uma família, ter filhos, crescer profissionalmente, conquistar objetivos juntos, continuar um ao lado do outro por muitos anos.',
+        'Você contou que, quando conheceu ele, sentiu uma paz muito grande. E disse que ele era o que você sempre sonhou pra sua vida.'
+      ],
+      q: 'O que você disse sobre o futuro?',
+      options: [
+        { t: 'Que queria casar, ter filhos e construir tudo com ele', pts: 10, r: 'Ele sorriu. Vocês falaram do futuro por horas: casamento, família, filhos, crescer juntos.' },
+        { t: 'Que queria viajar o mundo com ele', pts: 5, r: 'Ele riu e disse que topava. Mas o que você queria mesmo era o resto: casamento, família, filhos, crescer juntos.' },
+        { t: 'Que ia deixar o futuro decidir', pts: 5, r: 'Ele ficou quieto por um segundo. Aí você completou: queria casar, ter filhos e construir tudo com ele. Ele sorriu.' }
+      ],
+      memory: { id: 'aliancas', icon: '💍', name: 'As alianças', text: 'A aproximação que virou compromisso.' }
+    },
+    {
+      date: '26 de novembro de 2026',
+      place: 'Ambiente familiar',
+      title: 'As dores um do outro',
+      art: 'lamp',
+      text: [
+        'Foi uma das conversas mais profundas de todas.',
+        'Você falou sobre as dificuldades na relação com o seu pai, e da sensação de não receber dele o carinho e a atenção que gostaria.',
+        'O ambiente ficou mais silencioso. Era só vocês dois, conversando com calma. Ele te acolheu e mostrou que queria que você soubesse que não faltariam amor e carinho da parte dele.'
+      ],
+      q: 'O que você sentiu depois dessa conversa?',
+      options: [
+        { t: 'Que podia confiar nele', pts: 10, r: 'Você sentiu que podia confiar. E ele mostrou que não faltariam amor e carinho da parte dele.' },
+        { t: 'Que era difícil falar disso', pts: 5, r: 'Era difícil mesmo. Mas ele te escutou até o fim e mostrou que não faltariam amor e carinho da parte dele.' },
+        { t: 'Que tudo bem não estar bem sempre', pts: 5, r: 'Você entendeu que tudo bem não estar bem sempre. E ele mostrou que não faltariam amor e carinho da parte dele.' }
+      ]
+    },
+    {
+      date: '29 a 31 de dezembro de 2026',
+      place: 'Noite de Ano-Novo',
+      title: 'A virada',
+      art: 'fireworks',
+      text: [
+        '29 de dezembro. Você disse que ele foi a sua melhor escolha.',
+        'Você admitiu que, no começo, não acreditava muito que aquilo daria certo e não levava a relação tão a sério. Mas, com o passar dos meses, percebeu o quanto o relacionamento tinha se tornado importante.',
+        'Ele falou que você era uma pessoa com quem ele compartilhava planos, objetivos e o desejo de construir uma família.',
+        'E você declarou que queria ele para o resto da vida.',
+        'Os dois estavam ansiosos para passar o primeiro Ano-Novo juntos.'
+      ],
+      q: 'O que você disse pra ele?',
+      options: [
+        { t: 'Que queria ele pro resto da vida', pts: 10, r: 'Ele sorriu. E vocês combinaram de passar o Ano-Novo juntos, olhando pra frente.' },
+        { t: 'Que ele foi a sua melhor escolha', pts: 10, r: 'Ele sorriu. E vocês combinaram de passar o Ano-Novo juntos, olhando pra frente.' },
+        { t: 'Que queria começar 2027 com ele', pts: 5, r: 'Ele sorriu. E vocês combinaram de passar o Ano-Novo juntos, olhando pra frente.' }
+      ]
+    }
+  ];
+
+  var QUIZ = [
+    { q: 'Em que dia vocês começaram a conversar?', options: ['8 de março de 2026', '14 de março de 2026', '28 de março de 2026'], answer: 0, note: 'Foi em 8 de março de 2026, quando você reagiu a uma nota dele.' },
+    { q: 'Onde você viu o Jonathas pela primeira vez, em 18 de janeiro de 2025?', options: ['Na escola', 'Ele trabalhando numa construção', 'No shopping'], answer: 1, note: 'Você viu ele trabalhando numa construção.' },
+    { q: 'Qual jogo vocês começaram a jogar juntos?', options: ['Free Fire', 'Brawl Stars', 'Minecraft'], answer: 1, note: 'Brawl Stars.' },
+    { q: 'Onde vocês acabaram sentados no primeiro encontro?', options: ['Numa praça', 'Num ponto de ônibus', 'Num cinema'], answer: 1, note: 'Depois de andar por dois bairros, vocês sentaram num ponto de ônibus.' },
+    { q: 'Quem tirou a foto de vocês no dia 28 de março?', options: ['A Kauany', 'A sua mãe', 'O Jonathas'], answer: 0, note: 'Foi a Kauany.' },
+    { q: 'O que você fez no primeiro dia de conversa?', options: ['Uma oração', 'Uma ligação', 'Um desenho'], answer: 0, note: 'Você fez uma oração, pedindo que, se fosse da vontade de Deus, aquilo desse certo.' },
+    { q: 'O que o Jonathas disse que queria comprar em julho?', options: ['Um anel de noivado', 'Alianças de namoro', 'Uma flor'], answer: 1, note: 'Alianças de namoro, um símbolo físico que fizesse ele lembrar de você.' },
+    { q: 'Qual é a música de vocês?', options: ['Mutt', 'Always', 'Transform'], answer: 0, note: 'Mutt. Ele dizia que, sempre que escutava, lembrava do primeiro dia de conversa.' },
+    { q: 'Desde quando vocês são namorados?', options: ['8 de março de 2026', '14 de março de 2026', '5 de julho de 2026'], answer: 0, note: 'Desde 8 de março de 2026, o mesmo dia em que a conversa começou.' },
+    { q: 'O que você sentiu quando conheceu ele?', options: ['Uma paz muito grande', 'Medo', 'Tédio'], answer: 0, note: 'Você disse que sentiu uma paz muito grande.' },
+    { q: 'Em que dia foi a conversa mais profunda, sobre o seu pai?', options: ['26 de novembro', '29 de dezembro', '5 de julho'], answer: 0, note: 'Foi em 26 de novembro.' },
+    { q: 'O que você disse que ele foi, em 29 de dezembro?', options: ['A sua melhor escolha', 'O seu melhor amigo', 'A sua maior sorte'], answer: 0, note: 'Você disse que ele foi a sua melhor escolha.' }
+  ];
+
+  var ART = {
+    phone: '<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="62" y="18" width="76" height="164" rx="16" fill="#fff" stroke="#c2516a" stroke-width="3"/><rect x="70" y="34" width="60" height="132" rx="8" fill="#f5e9e7"/><rect x="76" y="48" width="38" height="14" rx="7" fill="#c2516a"/><rect x="88" y="70" width="36" height="14" rx="7" fill="#dcc9c6"/><rect x="76" y="92" width="44" height="14" rx="7" fill="#c2516a"/><rect x="88" y="114" width="36" height="14" rx="7" fill="#dcc9c6"/><circle cx="100" cy="172" r="4" fill="#c2516a"/></svg>',
+    bus: '<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="36" y="44" width="128" height="10" rx="5" fill="#c2516a"/><rect x="48" y="54" width="7" height="110" fill="#c2516a"/><rect x="145" y="54" width="7" height="110" fill="#c2516a"/><rect x="58" y="118" width="84" height="12" rx="5" fill="#b88a5a"/><rect x="64" y="130" width="7" height="34" fill="#b88a5a"/><rect x="129" y="130" width="7" height="34" fill="#b88a5a"/><circle cx="100" cy="84" r="20" fill="#fff" stroke="#c2516a" stroke-width="3"/><rect x="90" y="76" width="20" height="14" rx="3" fill="#c2516a"/><circle cx="94" cy="94" r="2.5" fill="#c2516a"/><circle cx="106" cy="94" r="2.5" fill="#c2516a"/></svg>',
+    photo: '<svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(-4 100 100)"><rect x="42" y="28" width="116" height="144" rx="6" fill="#fff" stroke="#dcc9c6" stroke-width="2"/><rect x="54" y="40" width="92" height="92" fill="#f5e9e7"/><circle cx="80" cy="78" r="13" fill="#c2516a"/><circle cx="120" cy="78" r="13" fill="#b88a5a"/><path d="M100 118 C 90 106, 70 110, 70 126 C 70 138, 100 150, 100 150 C 100 150, 130 138, 130 126 C 130 110, 110 106, 100 118 Z" fill="#c2516a"/></g></svg>',
+    gym: '<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="58" y="92" width="84" height="16" rx="5" fill="#c2516a"/><rect x="42" y="74" width="18" height="52" rx="5" fill="#b88a5a"/><rect x="140" y="74" width="18" height="52" rx="5" fill="#b88a5a"/><rect x="28" y="84" width="10" height="32" rx="4" fill="#c2516a"/><rect x="162" y="84" width="10" height="32" rx="4" fill="#c2516a"/></svg>',
+    flower: '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 182 C 100 150, 100 130, 100 108" stroke="#3f7a4f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M100 146 C 82 136, 70 144, 68 156 C 84 158, 94 154, 100 146 Z" fill="#3f7a4f"/><path d="M100 128 C 118 118, 130 126, 132 138 C 116 140, 106 136, 100 128 Z" fill="#3f7a4f"/><circle cx="100" cy="84" r="14" fill="#ffc107"/><g fill="#c2516a"><ellipse cx="100" cy="54" rx="12" ry="18"/><ellipse cx="100" cy="114" rx="12" ry="18"/><ellipse cx="70" cy="84" rx="18" ry="12"/><ellipse cx="130" cy="84" rx="18" ry="12"/></g></svg>',
+    house: '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M40 102 L100 50 L160 102 V162 H40 Z" fill="#fff" stroke="#c2516a" stroke-width="4" stroke-linejoin="round"/><rect x="88" y="122" width="24" height="40" rx="3" fill="#c2516a"/><path d="M100 112 C 94 104, 82 107, 82 116 C 82 124, 100 132, 100 132 C 100 132, 118 124, 118 116 C 118 107, 106 104, 100 112 Z" fill="#c2516a"/></svg>',
+    city: '<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="28" y="96" width="30" height="76" fill="#dcc9c6"/><rect x="64" y="62" width="36" height="110" fill="#c2516a"/><rect x="106" y="82" width="30" height="90" fill="#b88a5a"/><rect x="142" y="104" width="30" height="68" fill="#dcc9c6"/><g fill="#fff"><rect x="72" y="74" width="8" height="8"/><rect x="84" y="74" width="8" height="8"/><rect x="72" y="90" width="8" height="8"/><rect x="84" y="90" width="8" height="8"/><rect x="72" y="106" width="8" height="8"/><rect x="84" y="106" width="8" height="8"/><rect x="114" y="94" width="8" height="8"/><rect x="124" y="94" width="8" height="8"/><rect x="114" y="110" width="8" height="8"/><rect x="124" y="110" width="8" height="8"/></g></svg>',
+    ring: '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="80" cy="112" r="34" fill="none" stroke="#c2516a" stroke-width="9"/><circle cx="120" cy="112" r="34" fill="none" stroke="#b88a5a" stroke-width="9"/><path d="M120 78 L110 62 L120 50 L130 62 Z" fill="#ffc107"/></svg>',
+    lamp: '<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M70 84 L100 42 L130 84 Z" fill="#c2516a"/><rect x="96" y="84" width="8" height="66" fill="#b88a5a"/><rect x="76" y="150" width="48" height="10" rx="5" fill="#b88a5a"/><circle cx="100" cy="74" r="9" fill="#ffc107"/></svg>',
+    fireworks: '<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#c2516a" stroke-width="4" stroke-linecap="round"><line x1="100" y1="100" x2="100" y2="52"/><line x1="100" y1="100" x2="100" y2="148"/><line x1="100" y1="100" x2="52" y2="100"/><line x1="100" y1="100" x2="148" y2="100"/><line x1="100" y1="100" x2="66" y2="66"/><line x1="100" y1="100" x2="134" y2="134"/><line x1="100" y1="100" x2="134" y2="66"/><line x1="100" y1="100" x2="66" y2="134"/></g><circle cx="100" cy="100" r="10" fill="#ffc107"/><g fill="#b88a5a"><circle cx="100" cy="44" r="4"/><circle cx="100" cy="156" r="4"/><circle cx="44" cy="100" r="4"/><circle cx="156" cy="100" r="4"/></g></svg>'
+  };
+
+  var state = { view: 'home', chapter: 0, memories: [], score: 0, answered: {}, quizIndex: 0, quizAnswers: {}, quizScore: 0, done: false };
+  var prevView = 'home';
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && typeof s === 'object') {
+          state.view = s.view || 'home';
+          state.chapter = typeof s.chapter === 'number' ? s.chapter : 0;
+          state.memories = Array.isArray(s.memories) ? s.memories : [];
+          state.score = typeof s.score === 'number' ? s.score : 0;
+          state.answered = s.answered && typeof s.answered === 'object' ? s.answered : {};
+          state.quizIndex = typeof s.quizIndex === 'number' ? s.quizIndex : 0;
+          state.quizAnswers = s.quizAnswers && typeof s.quizAnswers === 'object' ? s.quizAnswers : {};
+          state.quizScore = typeof s.quizScore === 'number' ? s.quizScore : 0;
+          state.done = !!s.done;
+        }
+      }
+    } catch (e) {}
+    if (state.chapter < 0 || state.chapter >= CHAPTERS.length) state.chapter = 0;
+    if (state.quizIndex < 0 || state.quizIndex > QUIZ.length) state.quizIndex = 0;
+    if (state.view === 'chapter' && state.done) state.view = 'final';
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  var screen = document.getElementById('screen');
+  var memCount = document.getElementById('mem-count');
+
+  function updateBar() {
+    memCount.textContent = state.memories.length + '/' + MEMORIES.length;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function renderHome() {
+    var started = state.chapter > 0 || Object.keys(state.answered).length > 0 || state.done;
+    screen.innerHTML =
+      '<section class="home">' +
+        '<canvas class="pixel cover" id="scene-cover" width="120" height="90" aria-label="Jonathas e Victoria juntos, em pixel art"></canvas>' +
+        '<p class="kicker">Um jogo sobre a gente</p>' +
+        '<h1 class="headline">Jonathas<br>&amp; Victoria</h1>' +
+        '<p class="sub">Feito pra você, Victoria. A nossa história, de 8 de março até hoje.</p>' +
+        '<div class="home-actions">' +
+          '<button class="button btn" id="go" type="button">' + (started ? 'Continuar' : 'Começar') + '</button>' +
+          (started ? '<button class="button is-secondary btn" id="restart" type="button">Começar de novo</button>' : '') +
+        '</div>' +
+      '</section>';
+    window.PixelScene.mount(document.getElementById('scene-cover'));
+    document.getElementById('go').onclick = function () {
+      state.view = state.done ? 'final' : 'chapter';
+      save(); render();
+    };
+    var r = document.getElementById('restart');
+    if (r) r.onclick = function () {
+      state = { view: 'chapter', chapter: 0, memories: [], score: 0, answered: {}, quizIndex: 0, quizAnswers: {}, quizScore: 0, done: false };
+      save(); render();
+    };
+  }
+
+  function renderChapter() {
+    var i = state.chapter;
+    var c = CHAPTERS[i];
+    var ans = state.answered[i];
+    var answered = ans !== undefined && ans !== null;
+    var opt = answered ? c.options[ans] : null;
+    var mems = [];
+    if (c.memory) mems.push(c.memory);
+    if (c.memory2) mems.push(c.memory2);
+
+    var html = '<section class="chapter">' +
+      '<div class="meta"><span>Capítulo ' + (i + 1) + ' de ' + CHAPTERS.length + '</span><span>' + esc(c.date) + '</span></div>' +
+      '<canvas class="pixel banner" id="scene-banner" width="120" height="44" aria-label="Jonathas e Victoria juntos, em pixel art"></canvas>' +
+      '<h2 class="headline">' + esc(c.title) + '</h2>' +
+      '<div class="scene">' + (ART[c.art] || '') + '<span class="place">' + esc(c.place) + '</span></div>' +
+      '<div class="text">' + c.text.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+
+    if (answered) {
+      html += '<div class="reply">' + esc(opt.r) + '</div>';
+      mems.forEach(function (m) {
+        html += '<div class="memory"><span class="ic">' + m.icon + '</span><div><div class="nm">Lembrança desbloqueada: ' + esc(m.name) + '</div><div class="tx">' + esc(m.text) + '</div></div></div>';
+      });
+      html += '<div class="foot"><button class="button btn" id="next" type="button">' + (i === CHAPTERS.length - 1 ? 'Ir pro quiz' : 'Próximo capítulo') + '</button></div>';
+    } else {
+      html += '<p class="q">' + esc(c.q) + '</p>';
+      c.options.forEach(function (o, k) {
+        html += '<button class="button is-secondary opt" type="button" data-k="' + k + '">' + esc(o.t) + '</button>';
+      });
+    }
+    html += '</section>';
+    screen.innerHTML = html;
+    window.PixelScene.mount(document.getElementById('scene-banner'), { crop: { x: 0, y: 24, w: 120, h: 44 } });
+
+    if (!answered) {
+      Array.prototype.forEach.call(screen.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          var k = parseInt(b.getAttribute('data-k'), 10);
+          state.answered[i] = k;
+          state.score += c.options[k].pts;
+          mems.forEach(function (m) {
+            if (state.memories.indexOf(m.id) === -1) state.memories.push(m.id);
+          });
+          save(); render();
+        };
+      });
+    } else {
+      document.getElementById('next').onclick = function () {
+        if (i === CHAPTERS.length - 1) {
+          state.view = 'quiz';
+          state.quizIndex = 0;
+        } else {
+          state.chapter = i + 1;
+        }
+        save(); render();
+      };
+    }
+  }
+
+  function renderQuiz() {
+    var qi = state.quizIndex;
+    if (qi >= QUIZ.length) { state.view = 'final'; state.done = true; save(); render(); return; }
+    var q = QUIZ[qi];
+    var ans = state.quizAnswers[qi];
+    var answered = ans !== undefined && ans !== null;
+    var correct = answered && ans === q.answer;
+
+    var html = '<section class="quiz">' +
+      '<div class="meta"><span>Quiz</span><span>Pergunta ' + (qi + 1) + ' de ' + QUIZ.length + '</span></div>' +
+      '<h2 class="headline">Quanto você conhece a gente?</h2>' +
+      '<div class="progress"><i style="width:' + Math.round((qi / QUIZ.length) * 100) + '%"></i></div>' +
+      '<p class="q">' + esc(q.q) + '</p>';
+
+    if (answered) {
+      html += '<div class="reply' + (correct ? '' : ' is-wrong') + '">' + (correct ? 'Acertou! ' : 'Quase! ') + esc(q.note) + '</div>';
+      html += '<div class="foot"><button class="button btn" id="qnext" type="button">' + (qi === QUIZ.length - 1 ? 'Ver o final' : 'Próxima pergunta') + '</button></div>';
+    } else {
+      q.options.forEach(function (o, k) {
+        html += '<button class="button is-secondary opt" type="button" data-k="' + k + '">' + esc(o) + '</button>';
+      });
+    }
+    html += '</section>';
+    screen.innerHTML = html;
+
+    if (!answered) {
+      Array.prototype.forEach.call(screen.querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          var k = parseInt(b.getAttribute('data-k'), 10);
+          state.quizAnswers[qi] = k;
+          if (k === q.answer) state.quizScore += 10;
+          save(); render();
+        };
+      });
+    } else {
+      document.getElementById('qnext').onclick = function () {
+        state.quizIndex = qi + 1;
+        if (state.quizIndex >= QUIZ.length) { state.done = true; state.view = 'final'; }
+        save(); render();
+      };
+    }
+  }
+
+  function renderMemories() {
+    var html = '<section class="memories">' +
+      '<div class="meta"><span>Lembranças</span><span>' + state.memories.length + ' de ' + MEMORIES.length + '</span></div>' +
+      '<h2 class="headline">As lembranças</h2>' +
+      '<div class="mem-list">';
+    MEMORIES.forEach(function (m) {
+      var has = state.memories.indexOf(m.id) !== -1;
+      html += '<div class="mem' + (has ? '' : ' locked') + '">' +
+        '<span class="ic">' + (has ? m.icon : '🔒') + '</span>' +
+        '<div><div class="nm">' + (has ? esc(m.name) : '???') + '</div>' +
+        '<div class="tx">' + (has ? esc(m.text) : 'Ainda não desbloqueada.') + '</div></div></div>';
+    });
+    html += '</div><div class="foot"><button class="button is-secondary btn" id="back" type="button">Voltar</button></div></section>';
+    screen.innerHTML = html;
+    document.getElementById('back').onclick = function () {
+      state.view = prevView;
+      render();
+    };
+  }
+
+  function renderFinal() {
+    var total = CHAPTERS.length * 10;
+    var quizTotal = QUIZ.length * 10;
+    screen.innerHTML =
+      '<section class="final">' +
+        '<p class="kicker">31 de dezembro de 2026</p>' +
+        '<h2 class="headline">Feliz Ano&#8209;Novo, Victoria</h2>' +
+        '<p class="sub">A nossa história chegou até aqui. E continua.</p>' +
+        '<canvas class="pixel cover" id="scene-final" width="120" height="90" aria-label="Jonathas e Victoria juntos, em pixel art"></canvas>' +
+        '<div class="score">' +
+          '<div><b>' + state.memories.length + '/' + MEMORIES.length + '</b><span>lembranças</span></div>' +
+          '<div><b>' + state.score + '/' + total + '</b><span>história</span></div>' +
+          '<div><b>' + state.quizScore + '/' + quizTotal + '</b><span>quiz</span></div>' +
+        '</div>' +
+        '<div class="letter">' +
+          '<p class="hi">Victoria,</p>' +
+          '<p>2026 começou com uma mensagem sua e termina com você sendo a minha melhor escolha também.</p>' +
+          '<p>Obrigado por cada conversa de madrugada, cada açaí, cada caminhada, cada abraço que tira as coisas ruins da minha cabeça.</p>' +
+          '<p>Que 2027 seja o primeiro de muitos. Eu quero você pro resto da vida.</p>' +
+          '<p>Feliz Ano-Novo.</p>' +
+        '</div>' +
+        '<p class="sign">Jonathas</p>' +
+        '<div class="foot"><button class="button is-secondary btn" id="again" type="button">Jogar de novo</button></div>' +
+      '</section>';
+    window.PixelScene.mount(document.getElementById('scene-final'));
+    document.getElementById('again').onclick = function () {
+      state = { view: 'chapter', chapter: 0, memories: [], score: 0, answered: {}, quizIndex: 0, quizAnswers: {}, quizScore: 0, done: false };
+      save(); render();
+    };
+  }
+
+  function render() {
+    updateBar();
+    if (state.view === 'home') renderHome();
+    else if (state.view === 'memories') renderMemories();
+    else if (state.view === 'quiz') renderQuiz();
+    else if (state.view === 'final') renderFinal();
+    else renderChapter();
+    window.scrollTo(0, 0);
+  }
+
+  document.getElementById('btn-mem').onclick = function () {
+    if (state.view !== 'memories') {
+      prevView = state.view;
+      state.view = 'memories';
+      render();
+    }
+  };
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
