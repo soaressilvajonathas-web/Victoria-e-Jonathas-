@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Entre Nós</string>
+    <color name="ic_launcher_background">#C2516A</color>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ic_launcher_background</item>
+        <item name="android:statusBarColor">#FCF7F6</item>
+        <item name="android:navigationBarColor">#FCF7F6</item>
+    </style>
+</resources>
